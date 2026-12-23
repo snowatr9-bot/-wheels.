@@ -1,0 +1,35 @@
+
+name: Build Windows Python Wheels
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          architecture: "x64"
+
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Create wheels directory
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path wheels
+
+      - name: Download dependencies
+        run: |
+          python -m pip download -r requirements.txt -d wheels
+          python -m pip download pytest -d wheels
+
+      - name: Upload wheels
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheels
+          path: wheels/
