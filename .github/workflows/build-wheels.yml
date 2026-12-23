@@ -14,10 +14,15 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          path: source
+      - name: Clone repository into a safe Windows path
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $token = $env:GITHUB_TOKEN
+          $basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$token"))
+          git -c "http.extraheader=AUTHORIZATION: basic $basic" clone --depth 1 --branch main "https://github.com/snowatr9-bot/-wheels..git" source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Set up Python 3.13 x64
         uses: actions/setup-python@v5
